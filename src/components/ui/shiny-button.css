@@ -1,0 +1,189 @@
+@property --gradient-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --gradient-angle-offset {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --gradient-percent {
+  syntax: "<percentage>";
+  initial-value: 6%;
+  inherits: false;
+}
+
+@property --gradient-shine {
+  syntax: "<color>";
+  initial-value: #dbeafe;
+  inherits: false;
+}
+
+.shiny-cta {
+  /* Paleta brand de mepresento: brand-950, brand-900, brand-600, brand-300 */
+  --shiny-cta-bg: #172554;
+  --shiny-cta-bg-hover: #1e3a8a;
+  --shiny-cta-bg-subtle: #1e3a8a;
+  --shiny-cta-fg: #ffffff;
+  --shiny-cta-highlight: #2563eb;
+  --shiny-cta-highlight-subtle: #93c5fd;
+  --animation: shiny-gradient-angle linear infinite;
+  --duration: 3.6s;
+  --transition: 350ms cubic-bezier(0.25, 1, 0.5, 1);
+
+  isolation: isolate;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  cursor: pointer;
+  text-decoration: none;
+  outline-offset: 4px;
+  font-family: inherit;
+  line-height: 1.2;
+  font-weight: 600;
+  border: 1.5px solid transparent;
+  border-radius: 9999px;
+  color: var(--shiny-cta-fg);
+  background:
+    linear-gradient(var(--shiny-cta-bg), var(--shiny-cta-bg)) padding-box,
+    conic-gradient(
+        from calc(var(--gradient-angle) - var(--gradient-angle-offset)),
+        transparent,
+        var(--shiny-cta-highlight) var(--gradient-percent),
+        var(--gradient-shine) calc(var(--gradient-percent) * 2),
+        var(--shiny-cta-highlight) calc(var(--gradient-percent) * 3),
+        transparent calc(var(--gradient-percent) * 4)
+      )
+      border-box;
+  box-shadow:
+    inset 0 0 0 1px var(--shiny-cta-bg-subtle),
+    0 8px 20px -8px rgb(37 99 235 / 0.45);
+  transition: var(--transition);
+  transition-property:
+    --gradient-angle-offset,
+    --gradient-percent,
+    --gradient-shine,
+    box-shadow,
+    transform;
+}
+
+.shiny-cta:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.shiny-cta:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.shiny-cta::before,
+.shiny-cta::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  border-radius: inherit;
+  z-index: 0;
+}
+
+.shiny-cta:active {
+  transform: translateY(1px);
+}
+
+/* Brillo radial suave siguiendo exactamente la forma redondeada de la cápsula */
+.shiny-cta::before {
+  inset: 0;
+  background: radial-gradient(
+    120% 100% at 50% 0%,
+    rgb(147 197 253 / 0.24),
+    rgb(37 99 235 / 0.12) 48%,
+    transparent 75%
+  );
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+/* Destello diagonal sutil contenido dentro de la cápsula */
+.shiny-cta::after {
+  inset: -40%;
+  background: linear-gradient(
+    -50deg,
+    transparent 38%,
+    rgb(191 219 254 / 0.22) 50%,
+    transparent 62%
+  );
+  opacity: 0.45;
+  animation: shiny-shimmer var(--duration) linear infinite paused;
+}
+
+.shiny-cta .shiny-cta-inner {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Animación suave del borde luminoso */
+.shiny-cta {
+  animation: shiny-gradient-angle var(--duration) linear infinite;
+}
+
+.shiny-cta:is(:hover, :focus-visible) {
+  --gradient-percent: 16%;
+  --gradient-angle-offset: 60deg;
+  --gradient-shine: var(--shiny-cta-highlight-subtle);
+  transform: translateY(-1px);
+  background:
+    linear-gradient(var(--shiny-cta-bg-hover), var(--shiny-cta-bg)) padding-box,
+    conic-gradient(
+        from calc(var(--gradient-angle) - var(--gradient-angle-offset)),
+        transparent,
+        var(--shiny-cta-highlight) var(--gradient-percent),
+        var(--gradient-shine) calc(var(--gradient-percent) * 2),
+        var(--shiny-cta-highlight) calc(var(--gradient-percent) * 3),
+        transparent calc(var(--gradient-percent) * 4)
+      )
+      border-box;
+  box-shadow:
+    inset 0 0 0 1px rgb(147 197 253 / 0.35),
+    0 12px 26px -8px rgb(37 99 235 / 0.55);
+}
+
+.shiny-cta:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+
+.shiny-cta:is(:hover, :focus-visible)::after {
+  animation-play-state: running;
+  opacity: 0.75;
+}
+
+@keyframes shiny-gradient-angle {
+  to {
+    --gradient-angle: 360deg;
+  }
+}
+
+@keyframes shiny-shimmer {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shiny-cta,
+  .shiny-cta::before,
+  .shiny-cta::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Marca */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb; /* Azul principal */
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-brand-950: #172554; /* Azul oscuro */
+
+  /* Superficies */
+  --color-surface: #f8fafc;
+
+  /* Tipografía (la variable la define next/font en layout.tsx) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Radios y sombras suaves */
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(23 37 84 / 0.04), 0 4px 16px rgb(23 37 84 / 0.06);
+}
+
+body {
+  background: var(--color-surface);
+  color: #0f172a;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Foco visible y consistente (accesibilidad) */
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}

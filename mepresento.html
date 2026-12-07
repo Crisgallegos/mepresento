@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mepresento: así lo usa un cliente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f8fafc; --fg:#0f172a; --muted:#475569; --line:#e2e8f0; --card:#ffffff;
+  --brand:#2563eb; --brand-dark:#172554; --ok:#16a34a; --star:#f59e0b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0b1226; --fg:#e8eefc; --muted:#a5b4d4; --line:#22305a; --card:#111b3a;
+  }
+}
+:root[data-theme="dark"]{ color-scheme: dark; --bg:#0b1226; --fg:#e8eefc; --muted:#a5b4d4; --line:#22305a; --card:#111b3a; }
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 40px;display:grid;gap:32px;grid-template-columns:1fr;justify-items:center;align-items:center}
+@media(min-width:860px){.wrap{grid-template-columns:1fr 340px;justify-items:start;padding-top:56px}}
+.copy{max-width:460px}
+.copy h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em;font-weight:800;color:var(--fg)}
+.copy p{margin:0 0 18px;font-size:16px;line-height:1.55;color:var(--muted)}
+.caption{min-height:92px;border-left:4px solid var(--brand);padding:6px 0 6px 14px;margin:6px 0 20px}
+.caption small{display:block;color:var(--brand);font-weight:700;font-size:13px;margin-bottom:4px}
+.caption strong{display:block;font-size:19px;line-height:1.35;font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--fg);font:600 14px Inter,sans-serif;padding:0 16px;height:44px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.play{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 14px Inter,sans-serif;cursor:pointer}
+button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.note{margin-top:18px;font-size:13px;color:var(--muted)}
+
+/* ===== Teléfono ===== */
+.phone{width:300px;height:620px;border-radius:46px;background:#0b1220;padding:10px;position:relative;box-shadow:0 30px 60px rgb(23 37 84/.28),0 0 0 2px #1e293b inset;flex:none}
+.phone::before{content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:14px;background:#000;z-index:30}
+.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:#f8fafc;color:#0f172a;font-size:13px}
+.scr{position:absolute;inset:0;background:#f8fafc;opacity:0;transform:translateX(24px);transition:opacity .45s,transform .45s;pointer-events:none;display:flex;flex-direction:column}
+.scr.on{opacity:1;transform:none}
+.status{height:44px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;font-weight:700;font-size:12px;background:inherit;position:relative;z-index:5}
+.demo-tag{position:absolute;top:50px;right:10px;z-index:20;background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:99px;font-size:10px;font-weight:700;padding:2px 8px}
+.url{margin:4px 14px 8px;background:#e8eef8;border-radius:10px;padding:6px 10px;font-size:11px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip{flex:1;overflow:hidden;position:relative}
+.inner{transition:transform 2.2s cubic-bezier(.45,.05,.3,1)}
+.cover{height:92px;background:linear-gradient(120deg,#172554,#2563eb 70%,#60a5fa)}
+.head{padding:0 16px 12px;margin-top:-34px}
+.av{width:68px;height:68px;border-radius:20px;background:#dbeafe;color:#1d4ed8;border:4px solid #f8fafc;display:grid;place-items:center;font-weight:800;font-size:22px}
+.head h2{margin:8px 0 0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.role{margin:2px 0 6px;color:#475569;font-size:12.5px}
+.rate{display:flex;align-items:center;gap:6px;font-size:12px;color:#475569}
+.rate .st{color:#f59e0b;letter-spacing:1px;font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:12px;border:0;border-radius:14px;font:700 14px Inter,sans-serif;color:#fff;background:#16a34a;transition:transform .15s,filter .15s}
+.btn.blue{background:#2563eb}
+.btn.pressed{transform:scale(.96);filter:brightness(.9)}
+.btn[disabled]{opacity:.45}
+.sec{padding:6px 16px 4px}
+.sec h3{font-size:13px;margin:10px 0 8px;font-weight:800}
+.svc{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.svc b{display:block;font-size:12.5px}.svc span{color:#64748b;font-size:11.5px}
+.rev{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:10px;font-size:12px;line-height:1.45}
+.ver{display:inline-block;background:#ecfdf5;color:#047857;border-radius:99px;font-size:10.5px;font-weight:700;padding:2px 8px;margin-bottom:6px}
+/* chat */
+.chat-h{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid #e2e8f0;flex:none}
+.chat-h .av2{width:34px;height:34px;border-radius:12px;background:#dbeafe;color:#1d4ed8;display:grid;place-items:center;font-weight:800;font-size:12px}
+.chat-h b{display:block;font-size:13px}.chat-h span{font-size:10.5px;color:#64748b}
+.chat-b{flex:1;background:#eaf3ec;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.bub{max-width:82%;padding:8px 11px;border-radius:14px;font-size:12px;line-height:1.4;opacity:0;transform:translateY(8px);transition:.35s}
+.bub.in{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.bub.out{align-self:flex-end;background:#d9fdd3;border-bottom-right-radius:4px}
+.bub.show{opacity:1;transform:none}
+.comp{display:flex;gap:8px;padding:10px 12px 18px;background:#f1f5f9;flex:none;align-items:flex-end}
+.field{flex:1;min-height:40px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.35;color:#0f172a}
+.caret::after{content:"";display:inline-block;width:1.5px;height:13px;background:#2563eb;margin-left:1px;vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.send{width:40px;height:40px;border-radius:50%;border:0;background:#16a34a;color:#fff;display:grid;place-items:center;flex:none;transition:transform .15s}
+.send.pressed{transform:scale(.9)}
+/* review */
+.pad{padding:8px 18px 18px;display:flex;flex-direction:column;flex:1}
+.pad h2{margin:6px 0 2px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.pad p.s{margin:0 0 14px;color:#475569;font-size:12.5px}
+.stars{display:flex;gap:6px;margin-bottom:14px}
+.stars i{font-style:normal;font-size:34px;line-height:1;color:#cbd5e1;transition:color .2s,transform .2s;width:42px;height:44px;display:grid;place-items:center}
+.stars i.f{color:#f59e0b;transform:scale(1.08)}
+.lbl{font-size:11.5px;font-weight:700;margin:2px 0 6px;color:#334155}
+.ta{min-height:88px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.4;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid #cbd5e1;border-radius:99px;padding:6px 10px;font-size:11px;background:#fff;transition:.2s}
+.chip.sel{background:#dbeafe;border-color:#2563eb;color:#1d4ed8;font-weight:700}
+.cons{display:flex;gap:8px;align-items:flex-start;font-size:11px;color:#475569;line-height:1.4;margin-bottom:10px}
+.box{width:18px;height:18px;border-radius:5px;border:2px solid #94a3b8;flex:none;display:grid;place-items:center;color:#fff;font-size:12px;transition:.2s}
+.box.on{background:#2563eb;border-color:#2563eb}
+.thanks{align-items:center;justify-content:center;text-align:center;padding:0 28px}
+.check{width:76px;height:76px;border-radius:50%;background:#dcfce7;color:#16a34a;display:grid;place-items:center;margin-bottom:14px;transform:scale(.6);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.on .check{transform:scale(1)}
+.thanks h2{font-size:20px;margin:0 0 6px;font-weight:800}
+.thanks p{font-size:12.5px;color:#475569;margin:0;line-height:1.5}
+/* dedo */
+.finger{position:absolute;left:150px;top:560px;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgb(15 23 42/.28);border:2px solid rgb(255 255 255/.9);box-shadow:0 2px 10px rgb(0 0 0/.3);z-index:40;opacity:0;pointer-events:none;transition:left .75s cubic-bezier(.4,0,.2,1),top .75s cubic-bezier(.4,0,.2,1),opacity .3s,transform .15s}
+.finger.show{opacity:1}
+.finger.tap{transform:scale(.75)}
+@media (prefers-reduced-motion: reduce){.scr,.inner,.bub,.finger{transition-duration:.01s}.caret::after{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="copy">
+    <h1>Así lo usa un cliente</h1>
+    <p>Desde el celular, en menos de un minuto: revisa el perfil, escribe al profesional y, cuando termina el trabajo, deja su opinión.</p>
+    <div class="caption" aria-live="polite"><small id="step">Paso 1</small><strong id="cap">Abre el perfil desde un QR o una tarjeta NFC</strong></div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Elegir recorrido">
+        <button type="button" data-mode="all" aria-pressed="true">Todo</button>
+        <button type="button" data-mode="contact" aria-pressed="false">Contactar</button>
+        <button type="button" data-mode="review" aria-pressed="false">Opinar</button>
+      </div>
+      <button type="button" class="play" id="play">Pausar</button>
+    </div>
+    <p class="note">Animación de demostración con datos de ejemplo. El profesional, las opiniones y los mensajes no son reales.</p>
+  </section>
+
+  <div class="phone" aria-label="Maqueta de celular con el perfil de un profesional">
+    <div class="screen" id="screen">
+      <div class="demo-tag">Ejemplo</div>
+
+      <!-- Perfil -->
+      <section class="scr on" id="s-profile">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="url">mepresento.cl/p/carlos-mendez</div>
+        <div class="clip"><div class="inner" id="pinner">
+          <div class="cover"></div>
+          <div class="head">
+            <div class="av">CM</div>
+            <h2>Carlos Méndez</h2>
+            <div class="role">Electricista · Los Ángeles</div>
+            <div class="rate"><span class="st">★★★★★</span><b>4,8</b> (14 opiniones)</div>
+            <button class="btn" id="wa" type="button" tabindex="-1">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.5-5.5A8.5 8.5 0 1 1 21 12z"/></svg>
+              Contactar por WhatsApp
+            </button>
+          </div>
+          <div class="sec">
+            <h3>Servicios</h3>
+            <div class="svc"><b>Cambio de tablero eléctrico</b><span>Revisión y certificación de instalaciones</span></div>
+            <div class="svc"><b>Iluminación y enchufes</b><span>Hogares y locales comerciales</span></div>
+            <div class="svc"><b>Urgencias eléctricas</b><span>Atención en Los Ángeles y alrededores</span></div>
+            <h3>Opiniones</h3>
+            <div class="rev"><span class="ver">Verificada por invitación</span><br><span style="color:#f59e0b">★★★★★</span> Llegó puntual, dejó todo ordenado y funcionando bien.<br><span style="color:#64748b">Andrea S.</span></div>
+            <div class="rev"><span class="ver">Verificada por invitación</span><br><span style="color:#f59e0b">★★★★★</span> Muy claro con los precios, recomendado.<br><span style="color:#64748b">Marcelo R.</span></div>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- Chat -->
+      <section class="scr" id="s-chat">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="chat-h"><div class="av2">CM</div><div><b>Carlos Méndez</b><span>Chat de ejemplo</span></div></div>
+        <div class="chat-b" id="chatb">
+          <div class="bub out" id="b-out">Hola Carlos, vi tu perfil en mepresento y necesito cambiar un tablero eléctrico. ¿Puedes cotizar?</div>
+          <div class="bub in" id="b-in">¡Hola! Claro que sí. ¿Me cuentas en qué comuna y cuántos circuitos tiene?</div>
+        </div>
+        <div class="comp">
+          <div class="field" id="msg"></div>
+          <button class="send" id="send" type="button" tabindex="-1" aria-label="Enviar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Opinión -->
+      <section class="scr" id="s-review">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="pad">
+          <h2>Deja tu opinión</h2>
+          <p class="s">Para Carlos Méndez, electricista en Los Ángeles</p>
+          <div class="stars" id="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div>
+          <div class="lbl">Cuéntanos cómo fue</div>
+          <div class="ta" id="ta"></div>
+          <div class="lbl">Cómo mostrar tu nombre</div>
+          <div class="chips"><span class="chip">Nombre y apellido</span><span class="chip" id="chip2">Nombre e inicial</span><span class="chip">Anónimo</span></div>
+          <div class="cons"><span class="box" id="box">✓</span><span>Acepto que mi opinión y el nombre elegido se publiquen en el perfil.</span></div>
+          <button class="btn blue" id="sub" type="button" tabindex="-1" disabled>Enviar opinión</button>
+        </div>
+      </section>
+
+      <!-- Gracias -->
+      <section class="scr thanks" id="s-thanks">
+        <div class="check"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2>¡Gracias por tu opinión!</h2>
+        <p>Quedará en el perfil de Carlos como opinión verificada por invitación.</p>
+      </section>
+
+      <div class="finger" id="finger"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  var screen=$("screen"), finger=$("finger"), cap=$("cap"), step=$("step"), playBtn=$("play");
+  var scrs=["s-profile","s-chat","s-review","s-thanks"];
+  var CANCEL={}, run=0, paused=false, mode="all";
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function show(id){scrs.forEach(function(s){$(s).classList.toggle("on",s===id)});}
+  function say(n,t){step.textContent="Paso "+n;cap.textContent=t;}
+  function wait(ms,id){
+    return new Promise(function(res,rej){
+      var t=0;(function tick(){
+        if(id!==run) return rej(CANCEL);
+        if(!paused) t+=50;
+        if(t>=ms) return res();
+        setTimeout(tick,50);
+      })();
+    });
+  }
+  function moveTo(el,dx,dy){
+    var s=screen.getBoundingClientRect(), r=el.getBoundingClientRect();
+    finger.classList.add("show");
+    finger.style.left=(r.left-s.left+(dx==null?r.width/2:dx))+"px";
+    finger.style.top=(r.top-s.top+(dy==null?r.height/2:dy))+"px";
+  }
+  async function tap(el,id,dx,dy){
+    moveTo(el,dx,dy); await wait(850,id);
+    finger.classList.add("tap"); el.classList.add("pressed"); await wait(200,id);
+    finger.classList.remove("tap"); el.classList.remove("pressed"); await wait(150,id);
+  }
+  async function type(el,text,id,speed){
+    el.classList.add("caret"); el.textContent="";
+    for(var i=1;i<=text.length;i++){ el.textContent=text.slice(0,i); await wait(speed||38,id); }
+    el.classList.remove("caret");
+  }
+  function reset(){
+    $("pinner").style.transform="translateY(0)";
+    $("msg").textContent=""; $("msg").classList.remove("caret");
+    ["b-out","b-in"].forEach(function(b){$(b).classList.remove("show")});
+    Array.prototype.forEach.call($("stars").children,function(s){s.classList.remove("f")});
+    $("ta").textContent=""; $("chip2").classList.remove("sel"); $("box").classList.remove("on");
+    $("sub").disabled=true; finger.classList.remove("show"); finger.style.left="150px"; finger.style.top="570px";
+  }
+
+  async function contact(id){
+    reset(); show("s-profile");
+    say(1,"El cliente abre el perfil desde un QR o una tarjeta NFC");
+    await wait(1600,id);
+    say(2,"Revisa los servicios y lo que opinan otros clientes");
+    $("pinner").style.transform="translateY(-250px)"; await wait(3200,id);
+    $("pinner").style.transform="translateY(0)"; await wait(2400,id);
+    say(3,"Toca “Contactar por WhatsApp”");
+    await tap($("wa"),id);
+    finger.classList.remove("show"); show("s-chat");
+    say(4,"Se abre el chat con el mensaje ya escrito, solo falta enviarlo");
+    await wait(900,id);
+    await type($("msg"),"Hola Carlos, vi tu perfil en mepresento y necesito cambiar un tablero eléctrico. ¿Puedes cotizar?",id,34);
+    await wait(500,id);
+    await tap($("send"),id);
+    $("msg").textContent=""; $("b-out").classList.add("show"); finger.classList.remove("show");
+    await wait(1500,id);
+    $("b-in").classList.add("show");
+    say(5,"El profesional responde y el contacto queda hecho");
+    await wait(3200,id);
+  }
+
+  async function review(id){
+    reset(); show("s-review");
+    say(1,"Al terminar el trabajo, el cliente recibe un enlace de invitación");
+    await wait(2000,id);
+    say(2,"Elige su calificación de 1 a 5 estrellas");
+    var st=$("stars").children;
+    await tap(st[4],id);
+    for(var i=0;i<5;i++){ st[i].classList.add("f"); await wait(130,id); }
+    await wait(500,id);
+    say(3,"Escribe su opinión con sus propias palabras");
+    moveTo($("ta"),60,30); await wait(700,id);
+    await type($("ta"),"Llegó puntual, dejó todo ordenado y funcionando bien.",id,40);
+    await wait(400,id);
+    say(4,"Elige cómo se mostrará su nombre y acepta la publicación");
+    await tap($("chip2"),id); $("chip2").classList.add("sel");
+    await tap($("box"),id); $("box").classList.add("on"); $("sub").disabled=false;
+    await wait(400,id);
+    await tap($("sub"),id);
+    finger.classList.remove("show"); show("s-thanks");
+    say(5,"La opinión queda en el perfil. El profesional puede responderla, pero no modificarla");
+    await wait(3800,id);
+  }
+
+  async function loop(){
+    var id=++run;
+    try{
+      while(true){
+        if(mode!=="review") await contact(id);
+        if(mode!=="contact") await review(id);
+      }
+    }catch(e){ if(e!==CANCEL) throw e; }
+  }
+
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click",function(){
+      mode=b.dataset.mode;
+      document.querySelectorAll(".seg button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});
+      paused=false; playBtn.textContent="Pausar"; loop();
+    });
+  });
+  playBtn.addEventListener("click",function(){
+    paused=!paused; playBtn.textContent=paused?"Reproducir":"Pausar";
+  });
+
+  if(reduce){ paused=true; playBtn.textContent="Reproducir"; }
+  loop();
+})();
+</script>
+</body>
+</html>
