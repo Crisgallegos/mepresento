@@ -61,8 +61,40 @@ export async function signUpAction(input: {
     },
   });
 
-  // Errores de límite o servicio sí se informan (sin detalles); "ya existe" no se distingue.
-  if (error && (error.status === 429 || (error.status ?? 0) >= 500)) {
+  if (error) {
+    // "Ya existe" mantiene respuesta neutra para no revelar cuentas registradas.
+    if (error.code === "user_already_exists") {
+      return { status: "ok", message: REGISTER_OK };
+    }
+
+    console.error("[auth:signUp] error", {
+      status: error.status,
+      code: error.code,
+      message: error.message,
+    });
+
+    if (error.status === 429 || error.code === "over_email_send_rate_limit") {
+      return {
+        status: "error",
+        message:
+          "Se alcanzó el límite temporal de envíos de correo. Intenta nuevamente en unos minutos.",
+      };
+    }
+
+    if (error.code === "weak_password") {
+      return {
+        status: "error",
+        message: "La contraseña no cumple con los requisitos mínimos de seguridad.",
+      };
+    }
+
+    if (error.code === "email_address_invalid") {
+      return {
+        status: "error",
+        message: "El correo electrónico ingresado no es válido.",
+      };
+    }
+
     return {
       status: "error",
       message: "No pudimos procesar tu registro ahora. Intenta en unos minutos.",
