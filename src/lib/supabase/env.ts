@@ -27,8 +27,14 @@ export function requireSupabaseEnv() {
 }
 
 export function getSiteUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") ||
-    "http://localhost:3000"
-  );
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
+  if (explicit) return explicit;
+
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim().replace(/\/+$/, "");
+  if (vercelProd) return `https://${vercelProd}`;
+
+  const vercelUrl = process.env.VERCEL_URL?.trim().replace(/\/+$/, "");
+  if (vercelUrl) return `https://${vercelUrl}`;
+
+  return "http://localhost:3000";
 }
