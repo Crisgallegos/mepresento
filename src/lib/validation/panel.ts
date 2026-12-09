@@ -29,6 +29,7 @@ export function isValidOptionalHttpUrl(raw: string): boolean {
 
 export type ProfileFieldKey =
   | "fullName"
+  | "headline"
   | "categorySlug"
   | "yearsExperience"
   | "regionSlug"
@@ -55,6 +56,13 @@ export function validateProfileForm(
     errors.fullName = "Escribe tu nombre profesional (al menos 3 caracteres).";
   } else if (trimmedName.length > 80) {
     errors.fullName = "El nombre no puede superar los 80 caracteres.";
+  }
+
+  const trimmedHeadline = (values.headline ?? "").trim();
+  if (trimmedHeadline.length > 0 && trimmedHeadline.length < 3) {
+    errors.headline = "Escribe al menos 3 caracteres para tu profesión u oficio.";
+  } else if (trimmedHeadline.length > 140) {
+    errors.headline = "La profesión u oficio no puede superar los 140 caracteres.";
   }
 
   if (!values.categorySlug) {

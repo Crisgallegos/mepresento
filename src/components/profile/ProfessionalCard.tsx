@@ -81,8 +81,16 @@ export function ProfessionalCard({
             </h3>
 
             <p className="mt-0.5 w-full break-words text-sm font-semibold text-brand-700">
-              {professional.category.name}
+              {professional.headline || professional.category.name}
             </p>
+
+            {professional.headline &&
+              professional.headline.toLowerCase() !==
+                professional.category.name.toLowerCase() && (
+                <p className="mt-0.5 text-xs font-medium text-slate-500">
+                  {professional.category.name}
+                </p>
+              )}
 
             <div className="mt-1.5 inline-flex max-w-full items-center gap-1.5 text-sm text-slate-500">
               <MapPin size={14} aria-hidden="true" className="shrink-0" />

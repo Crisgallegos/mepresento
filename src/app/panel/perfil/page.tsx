@@ -23,6 +23,7 @@ export default async function PanelProfilePage() {
     avatarUrl: professional.avatarUrl ?? "",
     coverTone: professional.coverTone ?? "brand",
     coverImageUrl,
+    headline: professional.headline ?? "",
     categorySlug: professional.category.slug,
     specialtySlug: professional.specialties?.[0]?.slug ?? "",
     yearsExperience:

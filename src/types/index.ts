@@ -252,6 +252,7 @@ export interface ProfileFormValues {
   avatarUrl: string;
   coverTone: "brand" | "ocean" | "slate";
   coverImageUrl: string;
+  headline: string;
   categorySlug: string;
   specialtySlug: string;
   yearsExperience: string;

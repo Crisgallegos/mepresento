@@ -51,6 +51,7 @@ const COVER_TONE_CLASSES: Record<ProfileFormValues["coverTone"], string> = {
 
 const FIELD_ID_MAP: Record<ProfileFieldKey, string> = {
   fullName: "perfil-fullName",
+  headline: "perfil-headline",
   categorySlug: "perfil-categorySlug",
   yearsExperience: "perfil-yearsExperience",
   regionSlug: "perfil-regionSlug",
@@ -542,10 +543,24 @@ export function ProfileForm({
       <Card id="seccion-profesion" className="scroll-mt-24 p-5 sm:p-6">
         <h2 className="text-lg font-bold text-brand-950">2. Profesión</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Elige tu rubro principal para que los clientes puedan encontrarte en el directorio.
+          Escribe tu profesión u oficio exacto y elige el rubro que mejor te represente en el directorio.
         </p>
 
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <Input
+              id={FIELD_ID_MAP.headline}
+              name="headline"
+              label="Tu profesión u oficio"
+              maxLength={140}
+              value={values.headline}
+              onChange={(event) => updateField("headline", event.target.value)}
+              error={errors.headline}
+              placeholder="Ej. Kinesiólogo a domicilio, Electricista SEC, Barbero profesional…"
+              hint="Aparece destacada en tu perfil público y ayuda a que tus clientes te encuentren en el buscador."
+            />
+          </div>
+
           <div>
             <label
               htmlFor={FIELD_ID_MAP.categorySlug}

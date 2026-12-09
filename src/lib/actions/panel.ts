@@ -227,7 +227,7 @@ export async function saveProfileAction(
     cover_storage_path: coverStoragePath,
     category_id: category.id,
     commune_id: commune.id,
-    headline: `${category.name} en ${commune.name}`,
+    headline: values.headline?.trim() || `${category.name} en ${commune.name}`,
     bio: values.bio.trim(),
     years_experience: Number.isFinite(yearsNum) ? yearsNum : null,
     whatsapp_phone: normalizeChileanWhatsapp(values.whatsappPhone),
