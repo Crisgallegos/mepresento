@@ -35,7 +35,7 @@ export async function getRealPanelReviewsAndInvites(): Promise<{
       .order("created_at", { ascending: false }),
     supabase
       .from("review_invites")
-      .select("id, token_hint, client_reference, status, created_at, expires_at")
+      .select("id, token_hint, reference_label, status, created_at, expires_at")
       .eq("professional_id", bundle.professional.id)
       .order("created_at", { ascending: false }),
     supabase
@@ -71,7 +71,7 @@ export async function getRealPanelReviewsAndInvites(): Promise<{
       id: inv.id,
       demoToken: `…${inv.token_hint}`,
       demoUrl: `${siteUrl}/opinar/…${inv.token_hint}`,
-      referenceLabel: inv.client_reference ?? undefined,
+      referenceLabel: inv.reference_label ?? undefined,
       status: expired ? "expired" : (inv.status as PanelReviewInvite["status"]),
       createdAt: inv.created_at?.slice(0, 10) ?? "",
       expiresAt: inv.expires_at?.slice(0, 10) ?? "",

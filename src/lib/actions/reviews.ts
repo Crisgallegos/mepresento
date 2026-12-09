@@ -29,6 +29,17 @@ export type ReviewActionResult<T = undefined> =
 const INVITE_EXPIRY_DAYS = 14;
 const CONSENT_TEXT_VERSION = "v1-2026";
 
+async function getRequestSiteUrl(): Promise<string> {
+  const h = await headers();
+  const forwardedHost = h.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwardedHost || h.get("host")?.trim();
+  if (host && !host.startsWith("localhost") && !host.startsWith("127.0.0.1")) {
+    const proto = h.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https";
+    return `${proto}://${host}`;
+  }
+  return getSiteUrl();
+}
+
 function sha256Hex(raw: string): string {
   return createHash("sha256").update(raw).digest("hex");
 }
@@ -78,21 +89,23 @@ export async function createReviewInviteAction(
       created_by_user_id: user.id,
       token_hash: tokenHash,
       token_hint: tokenHint,
-      client_reference: cleanRef,
+      reference_label: cleanRef,
       expires_at: expiresAt,
       status: "active",
     })
-    .select("id, token_hint, client_reference, status, created_at, expires_at")
+    .select("id, token_hint, reference_label, status, created_at, expires_at")
     .single();
 
   if (error || !data) {
+    console.error("[reviews:createInvite] error", error);
     return {
       status: "error",
       message: "No pudimos crear la invitación en este momento. Intenta nuevamente.",
     };
   }
 
-  const shareUrl = `${getSiteUrl()}/opinar/${rawToken}`;
+  const siteUrl = await getRequestSiteUrl();
+  const shareUrl = `${siteUrl}/opinar/${rawToken}`;
   revalidatePath("/panel/opiniones");
 
   return {
@@ -104,7 +117,7 @@ export async function createReviewInviteAction(
         id: data.id,
         demoToken: `…${data.token_hint}`,
         demoUrl: shareUrl,
-        referenceLabel: data.client_reference ?? undefined,
+        referenceLabel: data.reference_label ?? undefined,
         status: data.status as PanelReviewInvite["status"],
         createdAt: data.created_at.slice(0, 10),
         expiresAt: data.expires_at.slice(0, 10),
@@ -129,7 +142,7 @@ export async function revokeReviewInviteAction(
   const supabase = await createServerSupabaseClient();
   const { error } = await supabase
     .from("review_invites")
-    .update({ status: "revoked" })
+    .update({ status: "revoked", revoked_at: new Date().toISOString() })
     .eq("id", inviteId)
     .eq("professional_id", bundle.professional.id)
     .eq("status", "active");
