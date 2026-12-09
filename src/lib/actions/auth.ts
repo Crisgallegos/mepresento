@@ -1,10 +1,22 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { getSiteUrl, isSupabaseConfigured } from "@/lib/supabase/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+
+async function getRequestSiteUrl(): Promise<string> {
+  const headerList = await headers();
+  const forwardedHost = headerList.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwardedHost || headerList.get("host")?.trim();
+  if (host && !host.startsWith("localhost") && !host.startsWith("127.0.0.1")) {
+    const proto = headerList.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https";
+    return `${proto}://${host}`;
+  }
+  return getSiteUrl();
+}
 import {
   validateLogin,
   validateNewPassword,
@@ -51,13 +63,14 @@ export async function signUpAction(input: {
   if (!isSupabaseConfigured()) return NOT_CONFIGURED;
 
   const supabase = await createServerSupabaseClient();
+  const siteUrl = await getRequestSiteUrl();
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
       // Solo el nombre visible; nunca se usa para autorizar.
       data: { full_name: parsed.data.fullName },
-      emailRedirectTo: `${getSiteUrl()}/auth/confirm?next=/panel`,
+      emailRedirectTo: `${siteUrl}/auth/confirm?next=/panel`,
     },
   });
 
@@ -150,9 +163,10 @@ export async function recoverPasswordAction(input: {
   if (!isSupabaseConfigured()) return NOT_CONFIGURED;
 
   const supabase = await createServerSupabaseClient();
+  const siteUrl = await getRequestSiteUrl();
   // El resultado se ignora a propósito: la respuesta es siempre la misma.
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${getSiteUrl()}/auth/confirm?next=/restablecer`,
+    redirectTo: `${siteUrl}/auth/confirm?next=/restablecer`,
   });
   return { status: "ok", message: RECOVER_OK };
 }
@@ -167,10 +181,11 @@ export async function resendConfirmationAction(input: {
   if (!isSupabaseConfigured()) return NOT_CONFIGURED;
 
   const supabase = await createServerSupabaseClient();
+  const siteUrl = await getRequestSiteUrl();
   await supabase.auth.resend({
     type: "signup",
     email: parsed.data.email,
-    options: { emailRedirectTo: `${getSiteUrl()}/auth/confirm?next=/panel` },
+    options: { emailRedirectTo: `${siteUrl}/auth/confirm?next=/panel` },
   });
   return {
     status: "ok",

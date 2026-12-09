@@ -17,6 +17,17 @@ function matches(pathname: string, prefixes: string[]) {
  */
 export async function updateSession(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+
+  // Si Supabase redirige con ?code=... a la raíz (/), reenviamos a /auth/confirm.
+  if (pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const confirmUrl = request.nextUrl.clone();
+    confirmUrl.pathname = "/auth/confirm";
+    if (!confirmUrl.searchParams.has("next")) {
+      confirmUrl.searchParams.set("next", "/panel");
+    }
+    return NextResponse.redirect(confirmUrl);
+  }
+
   const isProtected = matches(pathname, PROTECTED_PREFIXES);
 
   if (!isSupabaseConfigured()) {
