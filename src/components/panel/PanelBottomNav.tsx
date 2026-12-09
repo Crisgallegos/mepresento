@@ -41,7 +41,7 @@ export function PanelBottomNav({
     <>
       <nav
         aria-label="Navegación móvil del panel"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-xs lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xs lg:hidden"
       >
         <ul className="grid grid-cols-5">
           {PANEL_PRIMARY_NAV.map((item) => {

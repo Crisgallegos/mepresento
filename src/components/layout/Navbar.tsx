@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { LayoutDashboard } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { MobileMenu } from "@/components/layout/MobileMenu";
+import { getSessionUser } from "@/lib/auth/session";
 
 const NAV_LINKS = [
   { href: "/#como-funciona", label: "Cómo funciona" },
@@ -8,6 +11,40 @@ const NAV_LINKS = [
   { href: "/tarjetas", label: "Tarjetas" },
   { href: "/#planes", label: "Planes" },
 ] as const;
+
+function GuestDesktopActions() {
+  return (
+    <div className="hidden items-center gap-2 md:flex">
+      <ButtonLink href="/login" variant="ghost" size="sm">
+        Iniciar sesión
+      </ButtonLink>
+      <ButtonLink href="/registro" variant="primary" size="sm">
+        Crea tu perfil gratis
+      </ButtonLink>
+    </div>
+  );
+}
+
+async function NavbarSessionControls() {
+  const user = await getSessionUser();
+  const isAuthenticated = Boolean(user);
+
+  return (
+    <>
+      {isAuthenticated ? (
+        <div className="hidden items-center gap-2 md:flex">
+          <ButtonLink href="/panel" variant="primary" size="sm">
+            <LayoutDashboard size={15} aria-hidden="true" />
+            <span>Ir a mi panel</span>
+          </ButtonLink>
+        </div>
+      ) : (
+        <GuestDesktopActions />
+      )}
+      <MobileMenu links={NAV_LINKS} isAuthenticated={isAuthenticated} />
+    </>
+  );
+}
 
 export function BrandLogo() {
   return (
@@ -72,16 +109,16 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <ButtonLink href="/login" variant="ghost" size="sm">
-            Iniciar sesión
-          </ButtonLink>
-          <ButtonLink href="/registro" variant="primary" size="sm">
-            Crea tu perfil gratis
-          </ButtonLink>
-        </div>
-
-        <MobileMenu links={NAV_LINKS} />
+        <Suspense
+          fallback={
+            <>
+              <GuestDesktopActions />
+              <MobileMenu links={NAV_LINKS} />
+            </>
+          }
+        >
+          <NavbarSessionControls />
+        </Suspense>
       </div>
     </header>
   );

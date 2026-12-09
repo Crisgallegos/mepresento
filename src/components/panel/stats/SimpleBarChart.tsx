@@ -22,7 +22,7 @@ export function SimpleBarChart({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-bold text-brand-950">{title}</h2>
-          <p className="text-sm text-slate-600">{periodLabel} (datos de ejemplo)</p>
+          <p className="text-sm text-slate-600">{periodLabel}</p>
         </div>
 
         {/* Leyenda */}
@@ -78,17 +78,17 @@ export function SimpleBarChart({
               <div className="flex h-full w-full max-w-16 items-end justify-center gap-1">
                 <div
                   title={`Visitas: ${point.profileViews}`}
-                  className="w-1/3 rounded-t-md bg-brand-600 transition-[height] duration-300 motion-reduce:transition-none"
+                  className="w-1/3 rounded-t-md bg-brand-600"
                   style={{ height: `${viewsHeight}%` }}
                 />
                 <div
                   title={`Escaneos NFC/QR: ${point.cardOrQrScans}`}
-                  className="w-1/3 rounded-t-md bg-brand-300 transition-[height] duration-300 motion-reduce:transition-none"
+                  className="w-1/3 rounded-t-md bg-brand-300"
                   style={{ height: `${scansHeight}%` }}
                 />
                 <div
                   title={`Toques en WhatsApp: ${point.whatsappClicks}`}
-                  className="w-1/3 rounded-t-md bg-emerald-500 transition-[height] duration-300 motion-reduce:transition-none"
+                  className="w-1/3 rounded-t-md bg-emerald-500"
                   style={{ height: `${whatsappHeight}%` }}
                 />
               </div>

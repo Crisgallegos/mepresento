@@ -146,7 +146,7 @@ export function SearchBar({
               id="directory-location-select"
               name="ubicacion"
               defaultValue={currentEncodedLocation}
-              className="h-12 w-full cursor-pointer bg-white pr-2 text-sm font-medium text-slate-800 focus:outline-none md:h-13 md:text-base [&>optgroup]:bg-white [&>optgroup]:text-slate-900 [&>option]:bg-white [&>option]:text-slate-900"
+              className="h-12 w-full cursor-pointer bg-white pr-2 text-base font-medium text-slate-800 focus:outline-none md:h-13 [&>optgroup]:bg-white [&>optgroup]:text-slate-900 [&>option]:bg-white [&>option]:text-slate-900"
             >
               <option value="">Región / Comuna</option>
               {regions.map((region) => {

@@ -389,6 +389,7 @@ export function ProfileForm({
                   <img
                     src={values.avatarUrl}
                     alt="Vista previa de tu foto de perfil"
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -440,7 +441,7 @@ export function ProfileForm({
               </div>
               <p className="text-sm text-slate-500">
                 Formatos {limits.allowedImageExtensions.join(", ")} hasta{" "}
-                {maxMb} MB. Vista previa local en modo demostración.
+                {maxMb} MB. Se guardará al presionar Guardar cambios.
               </p>
               {avatarError && (
                 <p role="alert" className="text-sm font-medium text-red-700">
@@ -461,6 +462,8 @@ export function ProfileForm({
                 <img
                   src={values.coverImageUrl}
                   alt="Vista previa de portada"
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               ) : (

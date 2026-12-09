@@ -15,6 +15,12 @@ export function PanelShell({
 }) {
   return (
     <div className="min-h-dvh bg-surface">
+      <a
+        href="#contenido-principal"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-brand-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Saltar al contenido principal
+      </a>
       <PanelSidebar professional={professional} />
 
       <div className="flex min-h-dvh flex-col lg:pl-64">

@@ -25,6 +25,10 @@
   --shadow-card: 0 1px 2px rgb(23 37 84 / 0.04), 0 4px 16px rgb(23 37 84 / 0.06);
 }
 
+html {
+  scroll-padding-top: 5rem;
+}
+
 body {
   background: var(--color-surface);
   color: #0f172a;

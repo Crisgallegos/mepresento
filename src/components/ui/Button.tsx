@@ -5,8 +5,9 @@ type Variant = "primary" | "secondary" | "ghost";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold " +
-  "transition-colors transition-shadow disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl font-semibold " +
+  "transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.98] " +
+  "motion-reduce:transition-none motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<Variant, string> = {
   primary:

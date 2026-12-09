@@ -135,8 +135,9 @@ export function ReportReviewDialog({
                 setErrors((prev) => ({ ...prev, reason: undefined }));
               }}
               aria-invalid={Boolean(errors.reason)}
+              aria-describedby={errors.reason ? `${reasonId}-err` : undefined}
               className={cn(
-                "min-h-11 w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-brand-950",
+                "min-h-11 w-full rounded-xl border bg-white px-3.5 py-2.5 text-base text-brand-950 sm:text-sm",
                 errors.reason ? "border-red-400" : "border-slate-300"
               )}
             >
@@ -148,7 +149,11 @@ export function ReportReviewDialog({
               ))}
             </select>
             {errors.reason && (
-              <p role="alert" className="mt-1.5 text-sm font-medium text-red-700">
+              <p
+                id={`${reasonId}-err`}
+                role="alert"
+                className="mt-1.5 text-sm font-medium text-red-700"
+              >
                 {errors.reason}
               </p>
             )}
@@ -170,11 +175,17 @@ export function ReportReviewDialog({
                 setComment(event.target.value);
                 setErrors((prev) => ({ ...prev, comment: undefined }));
               }}
+              aria-invalid={Boolean(errors.comment)}
+              aria-describedby={errors.comment ? `${commentId}-err` : undefined}
               placeholder="Agrega contexto útil para la revisión…"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-brand-950 placeholder:text-slate-400"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-brand-950 placeholder:text-slate-400 sm:text-sm"
             />
             {errors.comment && (
-              <p role="alert" className="mt-1.5 text-sm font-medium text-red-700">
+              <p
+                id={`${commentId}-err`}
+                role="alert"
+                className="mt-1.5 text-sm font-medium text-red-700"
+              >
                 {errors.comment}
               </p>
             )}

@@ -12,8 +12,10 @@ type NavLink = {
 
 export function MobileMenu({
   links,
+  isAuthenticated = false,
 }: {
   links: ReadonlyArray<NavLink>;
+  isAuthenticated?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -56,7 +58,7 @@ export function MobileMenu({
         aria-controls="mobile-nav-menu"
         aria-label={open ? "Cerrar menú" : "Abrir menú"}
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex h-10 w-10 touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 motion-reduce:transition-none"
+        className="inline-flex h-11 w-11 cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 motion-reduce:transition-none"
       >
         {open ? (
           <X size={20} aria-hidden="true" />
@@ -84,24 +86,38 @@ export function MobileMenu({
           </nav>
 
           <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4">
-            <ButtonLink
-              href="/login"
-              variant="ghost"
-              size="md"
-              onClick={closeMenu}
-              className="w-full touch-manipulation"
-            >
-              Iniciar sesión
-            </ButtonLink>
-            <ButtonLink
-              href="/registro"
-              variant="primary"
-              size="md"
-              onClick={closeMenu}
-              className="w-full touch-manipulation"
-            >
-              Crea tu perfil gratis
-            </ButtonLink>
+            {isAuthenticated ? (
+              <ButtonLink
+                href="/panel"
+                variant="primary"
+                size="md"
+                onClick={closeMenu}
+                className="w-full touch-manipulation"
+              >
+                Ir a mi panel
+              </ButtonLink>
+            ) : (
+              <>
+                <ButtonLink
+                  href="/login"
+                  variant="ghost"
+                  size="md"
+                  onClick={closeMenu}
+                  className="w-full touch-manipulation"
+                >
+                  Iniciar sesión
+                </ButtonLink>
+                <ButtonLink
+                  href="/registro"
+                  variant="primary"
+                  size="md"
+                  onClick={closeMenu}
+                  className="w-full touch-manipulation"
+                >
+                  Crea tu perfil gratis
+                </ButtonLink>
+              </>
+            )}
           </div>
         </div>
       )}

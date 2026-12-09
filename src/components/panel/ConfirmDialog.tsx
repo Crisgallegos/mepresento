@@ -10,6 +10,7 @@ type Props = {
   description: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  pending?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -20,6 +21,7 @@ export function ConfirmDialog({
   description,
   confirmLabel = "Eliminar",
   cancelLabel = "Cancelar",
+  pending = false,
   onConfirm,
   onCancel,
 }: Props) {
@@ -83,15 +85,22 @@ export function ConfirmDialog({
         </p>
 
         <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-          <Button type="button" variant="secondary" size="md" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            disabled={pending}
+            onClick={onCancel}
+          >
             {cancelLabel}
           </Button>
           <button
             type="button"
+            disabled={pending}
             onClick={onConfirm}
-            className="inline-flex min-h-11 touch-manipulation items-center justify-center rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 motion-reduce:transition-none"
+            className="inline-flex min-h-11 cursor-pointer touch-manipulation items-center justify-center rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-red-700 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100"
           >
-            {confirmLabel}
+            {pending ? "Procesando…" : confirmLabel}
           </button>
         </div>
       </div>

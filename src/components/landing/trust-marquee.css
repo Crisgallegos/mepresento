@@ -31,7 +31,8 @@
   will-change: transform;
 }
 
-.mp-marquee-container:hover .mp-marquee-track {
+.mp-marquee-container:hover .mp-marquee-track,
+.mp-marquee-container:focus-within .mp-marquee-track {
   animation-play-state: paused;
 }
 

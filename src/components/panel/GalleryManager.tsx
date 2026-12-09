@@ -286,6 +286,8 @@ export function GalleryManager({
                       <img
                         src={item.previewUrl}
                         alt={altText}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                       />
                     ) : (
