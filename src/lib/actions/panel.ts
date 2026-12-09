@@ -31,6 +31,54 @@ export type PanelActionResult<T = undefined> =
   | { status: "ok"; message: string; data?: T }
   | { status: "error"; message: string; fieldErrors?: Record<string, string> };
 
+const SPAM_KEYWORDS = [
+  "casino",
+  "apuestas",
+  "cripto",
+  "forex",
+  "prestamo rapido",
+  "préstamo rápido",
+  "escort",
+  "porn",
+  "viagra",
+  "drogas",
+  "estafa",
+  "dinero facil",
+  "dinero fácil",
+];
+
+/**
+ * Filtro automático básico para decidir si un perfil se publica al instante
+ * o pasa a revisión manual (`pending_review`).
+ */
+function passesAutoPublishFilter(input: {
+  displayName: string;
+  headline: string;
+  bio: string;
+}): boolean {
+  const combined = `${input.displayName} ${input.headline} ${input.bio}`.toLowerCase();
+
+  // Bloquea spam obvio de enlaces dentro del texto libre
+  if (/https?:\/\/|www\./i.test(input.bio) || /https?:\/\/|www\./i.test(input.headline)) {
+    return false;
+  }
+
+  // Bloquea flooding de caracteres repetidos (ej. "aaaaaaaaa")
+  if (/(.)\1{7,}/.test(combined)) {
+    return false;
+  }
+
+  // Bloquea palabras prohibidas frecuentes en spam
+  if (SPAM_KEYWORDS.some((word) => combined.includes(word))) {
+    return false;
+  }
+
+  return (
+    input.displayName.trim().length >= 3 &&
+    input.bio.trim().length >= 20
+  );
+}
+
 function buildSocialLinks(values: ProfileFormValues): SocialLink[] {
   const entries: Array<{
     platform: SocialPlatform;
@@ -131,10 +179,10 @@ export async function saveProfileAction(
     };
   }
 
-  // Leer rutas actuales en BD si ya existe perfil
+  // Leer rutas actuales y estado en BD si ya existe perfil
   const { data: existing } = await supabase
     .from("professional_profiles")
-    .select("id, avatar_storage_path, cover_storage_path")
+    .select("id, status, avatar_storage_path, cover_storage_path")
     .eq("user_id", user.id)
     .is("deleted_at", null)
     .maybeSingle();
@@ -236,12 +284,28 @@ export async function saveProfileAction(
     weekly_schedule: values.schedule,
   };
 
+  const canAutoPublish = passesAutoPublishFilter({
+    displayName: profileData.display_name,
+    headline: profileData.headline,
+    bio: profileData.bio,
+  });
+
   let professionalId: string;
+  let becamePublished = false;
+  let sentToManualReview = false;
 
   if (existing) {
+    const shouldPromoteToPublished =
+      canAutoPublish &&
+      (existing.status === "draft" || existing.status === "pending_review");
+
+    const updatePayload = shouldPromoteToPublished
+      ? { ...profileData, status: "published" as const }
+      : profileData;
+
     const { error: updateError } = await supabase
       .from("professional_profiles")
-      .update(profileData)
+      .update(updatePayload)
       .eq("id", existing.id);
 
     if (updateError) {
@@ -251,13 +315,15 @@ export async function saveProfileAction(
       return { status: "error", message: mapDbError(updateError) };
     }
     professionalId = existing.id;
+    becamePublished = shouldPromoteToPublished;
   } else {
+    const initialStatus = canAutoPublish ? "published" : "pending_review";
     const { data: inserted, error: insertError } = await supabase
       .from("professional_profiles")
       .insert({
         ...profileData,
         user_id: user.id,
-        status: "pending_review",
+        status: initialStatus,
       })
       .select("id")
       .single();
@@ -269,6 +335,8 @@ export async function saveProfileAction(
       return { status: "error", message: mapDbError(insertError) };
     }
     professionalId = inserted.id;
+    becamePublished = initialStatus === "published";
+    sentToManualReview = initialStatus === "pending_review";
   }
 
   // Sincronizar especialidad seleccionada
@@ -300,12 +368,20 @@ export async function saveProfileAction(
   revalidatePath("/panel/perfil");
   revalidatePath("/panel/servicios");
   revalidatePath("/panel/galeria");
+  revalidatePath("/profesionales");
+  revalidatePath(`/p/${normalizedSlug}`);
+
+  const successMessage = becamePublished
+    ? existing
+      ? "¡Perfil guardado y publicado! Ya puedes compartir tu enlace público."
+      : "¡Perfil creado y publicado! Activamos tu periodo de prueba gratuita y tu enlace ya está disponible."
+    : sentToManualReview
+      ? "¡Perfil creado! Activamos tu periodo de prueba y enviamos tu perfil a revisión de seguridad antes de publicarlo."
+      : "Perfil guardado correctamente.";
 
   return {
     status: "ok",
-    message: existing
-      ? "Perfil guardado correctamente."
-      : "¡Perfil creado! Activamos tu periodo de prueba gratuita y enviamos tu perfil a revisión.",
+    message: successMessage,
     data: {
       slug: normalizedSlug,
       avatarUrl: getPublicMediaUrl(avatarStoragePath) ?? "",
