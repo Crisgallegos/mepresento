@@ -24,6 +24,8 @@ function encodeLocationValue(filters: DirectoryFilters): string {
   return "";
 }
 
+const MAX_QUICK_CATEGORIES = 5;
+
 export function SearchBar({
   filters,
   categories,
@@ -33,6 +35,23 @@ export function SearchBar({
 }: Props) {
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [showAllCategories, setShowAllCategories] = useState(false);
+
+  const visibleCategories = (() => {
+    if (showAllCategories || categories.length <= MAX_QUICK_CATEGORIES) {
+      return categories;
+    }
+    const base = categories.slice(0, MAX_QUICK_CATEGORIES);
+    if (
+      filters.categoria &&
+      !base.some((c) => c.slug === filters.categoria)
+    ) {
+      const active = categories.find((c) => c.slug === filters.categoria);
+      if (active) return [...base, active];
+    }
+    return base;
+  })();
+  const hiddenCount = Math.max(0, categories.length - visibleCategories.length);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const filterTriggerRef = useRef<HTMLButtonElement>(null);
@@ -208,7 +227,7 @@ export function SearchBar({
         <span className="mr-1 text-sm font-medium text-slate-600">
           Rubros frecuentes:
         </span>
-        {categories.map((category) => {
+        {visibleCategories.map((category) => {
           const isActive = filters.categoria === category.slug;
           const href = buildDirectoryHref(
             filters,
@@ -236,6 +255,17 @@ export function SearchBar({
             </Link>
           );
         })}
+
+        {categories.length > MAX_QUICK_CATEGORIES && (
+          <button
+            type="button"
+            aria-expanded={showAllCategories}
+            onClick={() => setShowAllCategories((prev) => !prev)}
+            className="inline-flex min-h-11 cursor-pointer touch-manipulation items-center rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 md:min-h-9 motion-reduce:transition-none"
+          >
+            {showAllCategories ? "Ver menos" : `+${hiddenCount} más`}
+          </button>
+        )}
       </div>
 
       {/* Modal accesible de filtros avanzados */}
