@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { Sparkles } from "lucide-react";
 import { ActiveFilters } from "@/components/directory/ActiveFilters";
 import { DirectoryHeroCollage } from "@/components/directory/DirectoryHeroCollage";
 import { EmptyResults } from "@/components/directory/EmptyResults";
@@ -164,30 +166,50 @@ export async function DirectoryView({ rawFilters, routeCategory }: Props) {
 
   return (
     <div className="bg-surface">
-      {/* Encabezado y buscador */}
+      {/* Encabezado y buscador con fondo editorial y franja azul derecha */}
       <section
         aria-labelledby="directorio-heading"
-        className="border-b border-slate-200/80 bg-white py-8 sm:py-10 lg:py-12"
+        className="relative overflow-hidden border-b border-slate-200/80 bg-white py-9 sm:py-11 lg:py-14"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
-            <div className="space-y-6 lg:col-span-8">
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <p className="text-sm font-semibold text-brand-700">
-                    {routeCategory
-                      ? "Categoría del directorio"
-                      : "Búsqueda abierta"}
-                  </p>
-                  <Badge tone="neutral">Datos de ejemplo</Badge>
+        {/* Capa 1: imagen de ambiente sutil desenfocada que se funde a blanco hacia la izquierda */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <Image
+            src="/images/hero-buscando-profesional.webp"
+            alt=""
+            fill
+            sizes="100vw"
+            priority
+            className="scale-105 object-cover object-center opacity-[0.14] blur-[3px]"
+          />
+          <div className="absolute inset-0 bg-linear-to-r from-white via-white/90 to-white/60" />
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-white/90 to-transparent" />
+        </div>
+
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="lg:grid lg:grid-cols-12 lg:items-center lg:gap-8">
+            <div className="space-y-6 lg:col-span-7">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200/80 bg-brand-50/90 px-3 py-1 text-xs font-semibold text-brand-700 shadow-2xs">
+                    <Sparkles size={13} aria-hidden="true" />
+                    <span>
+                      {routeCategory
+                        ? "Categoría del directorio"
+                        : "Búsqueda abierta"}
+                    </span>
+                  </span>
+                  {!usingRealData && <Badge tone="neutral">Datos de ejemplo</Badge>}
                 </div>
                 <h1
                   id="directorio-heading"
-                  className="text-balance text-3xl font-bold tracking-tight text-brand-950 sm:text-4xl"
+                  className="text-balance text-3xl font-extrabold tracking-tight text-brand-950 sm:text-4xl lg:text-[2.55rem] lg:leading-[1.12]"
                 >
                   {headingTitle}
                 </h1>
-                <p className="max-w-2xl text-pretty text-base leading-relaxed text-slate-600">
+                <p className="max-w-xl text-pretty text-base leading-relaxed text-slate-600">
                   {headingDescription}
                 </p>
               </div>
@@ -201,7 +223,7 @@ export async function DirectoryView({ rawFilters, routeCategory }: Props) {
               />
             </div>
 
-            <div className="hidden lg:col-span-4 lg:flex lg:justify-end">
+            <div className="hidden lg:col-span-5 lg:flex lg:justify-end">
               <DirectoryHeroCollage />
             </div>
           </div>
