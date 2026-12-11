@@ -1,6 +1,10 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { type NextRequest, NextResponse } from "next/server";
 import { safeNextPath } from "@/lib/auth/redirect";
+import {
+  ACTIVITY_COOKIE_NAME,
+  getActivityCookieOptions,
+} from "@/lib/auth/session-timeout";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -35,7 +39,13 @@ export async function GET(request: NextRequest) {
         next.searchParams.set("aviso", "cuenta_confirmada");
       }
       target.search = next.search;
-      return NextResponse.redirect(target);
+      const res = NextResponse.redirect(target);
+      res.cookies.set(
+        ACTIVITY_COOKIE_NAME,
+        String(Date.now()),
+        getActivityCookieOptions()
+      );
+      return res;
     }
   }
 
@@ -63,7 +73,13 @@ export async function GET(request: NextRequest) {
         next.searchParams.set("aviso", "cuenta_confirmada");
         target.search = next.search;
       }
-      return NextResponse.redirect(target);
+      const res = NextResponse.redirect(target);
+      res.cookies.set(
+        ACTIVITY_COOKIE_NAME,
+        String(Date.now()),
+        getActivityCookieOptions()
+      );
+      return res;
     }
   }
 

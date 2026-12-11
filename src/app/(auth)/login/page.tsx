@@ -24,6 +24,10 @@ const NOTICES: Record<string, { tone: "warn" | "ok"; text: React.ReactNode }> = 
     ),
   },
   sesion_cerrada: { tone: "ok", text: "Cerraste sesión. ¡Hasta pronto!" },
+  sesion_expirada: {
+    tone: "warn",
+    text: "Tu sesión se cerró automáticamente por inactividad. Inicia sesión nuevamente para continuar.",
+  },
   cuenta_eliminada: {
     tone: "ok",
     text: "Tu cuenta fue marcada para eliminación y tu perfil dejó de mostrarse públicamente.",

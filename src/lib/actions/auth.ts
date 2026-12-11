@@ -1,9 +1,13 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/auth/redirect";
+import {
+  ACTIVITY_COOKIE_NAME,
+  getActivityCookieOptions,
+} from "@/lib/auth/session-timeout";
 import { getSiteUrl, isSupabaseConfigured } from "@/lib/supabase/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -146,6 +150,13 @@ export async function signInAction(input: {
     return { status: "error", message: LOGIN_ERROR };
   }
 
+  const cookieStore = await cookies();
+  cookieStore.set(
+    ACTIVITY_COOKIE_NAME,
+    String(Date.now()),
+    getActivityCookieOptions()
+  );
+
   redirect(safeNextPath(input?.next));
 }
 
@@ -235,5 +246,7 @@ export async function signOutAction(): Promise<void> {
     const supabase = await createServerSupabaseClient();
     await supabase.auth.signOut();
   }
+  const cookieStore = await cookies();
+  cookieStore.delete(ACTIVITY_COOKIE_NAME);
   redirect("/login?aviso=sesion_cerrada");
 }

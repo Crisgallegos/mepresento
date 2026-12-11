@@ -23,28 +23,37 @@ export function ProfileHeader({
       ? `${professional.commune.name}, ${professional.city} · ${professional.commune.region}`
       : `${professional.commune.name}, ${professional.commune.region}`;
 
+  const primaryProfession =
+    professional.headline?.trim() ||
+    professional.specialties?.[0]?.name ||
+    professional.category.name;
+
+  const showSecondaryCategoryTag =
+    primaryProfession.toLowerCase() !==
+    professional.category.name.toLowerCase();
+
   return (
     <Card className="overflow-hidden">
-      {/* Portada con degradado de la paleta brand */}
+      {/* Franja superior azul compacta con degradado de marca */}
       <div
         className={cn(
-          "relative h-28 overflow-hidden bg-linear-to-br sm:h-36",
+          "relative h-14 overflow-hidden bg-linear-to-r sm:h-16",
           coverGradient
         )}
       >
         <svg
           aria-hidden="true"
-          viewBox="0 0 400 160"
+          viewBox="0 0 400 120"
           fill="none"
-          className="pointer-events-none absolute right-0 top-0 h-full w-auto text-white/[0.08]"
+          className="pointer-events-none absolute right-0 top-0 h-full w-auto text-white/[0.09]"
         >
-          <circle cx="340" cy="20" r="60" stroke="currentColor" strokeWidth="12" />
-          <circle cx="340" cy="20" r="105" stroke="currentColor" strokeWidth="12" />
-          <circle cx="340" cy="20" r="150" stroke="currentColor" strokeWidth="12" />
+          <circle cx="340" cy="12" r="52" stroke="currentColor" strokeWidth="10" />
+          <circle cx="340" cy="12" r="92" stroke="currentColor" strokeWidth="10" />
+          <circle cx="340" cy="12" r="132" stroke="currentColor" strokeWidth="10" />
         </svg>
 
         {professional.isExample && (
-          <div className="absolute right-4 top-4">
+          <div className="absolute right-4 top-3">
             <Badge
               tone="neutral"
               className="bg-white/90 text-slate-800 backdrop-blur-xs"
@@ -55,57 +64,76 @@ export function ProfileHeader({
         )}
       </div>
 
-      <div className="px-5 pb-6 text-center sm:px-8 sm:pb-8">
-        <div className="-mt-12 flex justify-center sm:-mt-14">
-          <ProfessionalAvatar
-            professional={professional}
-            size="xl"
-            priority
-            className="ring-4 ring-white shadow-md"
-          />
-        </div>
-
-        <div className="mt-4 space-y-2">
-          <h1 className="mx-auto max-w-3xl break-words text-balance text-2xl font-bold tracking-tight text-brand-950 sm:text-3xl">
-            {professional.fullName}
-          </h1>
-
-          <p className="text-base font-semibold text-brand-700">
-            {professional.category.name}
-          </p>
-
-          <p className="mx-auto max-w-2xl break-words text-base leading-relaxed text-slate-600">
-            {professional.headline}
-          </p>
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 border-t border-slate-100 pt-4">
-          <div className="flex min-w-0 items-center gap-1.5 text-sm text-slate-600">
-            <MapPin
-              size={16}
-              aria-hidden="true"
-              className="shrink-0 text-brand-600"
+      {/* Cuerpo horizontal de la ficha profesional (vertical ordenado en móvil) */}
+      <div className="px-5 pb-6 sm:px-7 sm:pb-7">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
+          {/* Fotografía circular alineada a la izquierda */}
+          <div className="-mt-10 shrink-0 sm:-mt-11">
+            <ProfessionalAvatar
+              professional={professional}
+              size="xl"
+              priority
+              className="ring-4 ring-white shadow-md"
             />
-            <span className="break-words">{locationText}</span>
           </div>
 
-          <div className="flex items-center">
-            {professional.reviewsCount > 0 ? (
-              <Stars
-                rating={professional.ratingAverage}
-                count={professional.reviewsCount}
-                size={17}
-              />
-            ) : (
-              <span className="inline-flex items-center gap-1.5 text-sm text-slate-500">
-                <Star
-                  size={16}
+          {/* Información principal a la derecha */}
+          <div className="min-w-0 flex-1 space-y-3 sm:pt-3">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <h1 className="break-words text-balance text-2xl font-bold tracking-tight text-brand-950 sm:text-[1.75rem] sm:leading-tight">
+                  {professional.fullName}
+                </h1>
+                {showSecondaryCategoryTag && (
+                  <Badge
+                    tone="brand"
+                    className="border border-brand-100 bg-brand-50 text-brand-700"
+                  >
+                    {professional.category.name}
+                  </Badge>
+                )}
+              </div>
+
+              <p className="break-words text-base font-semibold leading-snug text-brand-700 sm:text-[1.05rem]">
+                {primaryProfession}
+              </p>
+            </div>
+
+            {/* Ubicación y valoración */}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-3">
+              <div className="flex min-w-0 items-center gap-1.5 text-sm text-slate-600">
+                <MapPin
+                  size={15}
                   aria-hidden="true"
-                  className="shrink-0 text-slate-300"
+                  className="shrink-0 text-brand-600"
                 />
-                <span>Aún sin opiniones</span>
-              </span>
-            )}
+                <span className="break-words">{locationText}</span>
+              </div>
+
+              <span
+                aria-hidden="true"
+                className="hidden h-3.5 w-px bg-slate-200 sm:inline-block"
+              />
+
+              <div className="flex items-center">
+                {professional.reviewsCount > 0 ? (
+                  <Stars
+                    rating={professional.ratingAverage}
+                    count={professional.reviewsCount}
+                    size={16}
+                  />
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-sm text-slate-500">
+                    <Star
+                      size={15}
+                      aria-hidden="true"
+                      className="shrink-0 text-slate-300"
+                    />
+                    <span>Aún sin opiniones</span>
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
