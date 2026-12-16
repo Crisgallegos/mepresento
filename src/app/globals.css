@@ -17,8 +17,9 @@
   /* Superficies */
   --color-surface: #f8fafc;
 
-  /* Tipografía (la variable la define next/font en layout.tsx) */
+  /* Tipografía (las variables las define next/font en layout.tsx) */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   /* Radios y sombras suaves */
   --radius-card: 1rem;
